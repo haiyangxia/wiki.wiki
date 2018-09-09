@@ -1,4 +1,4 @@
-1. 安装zookeeper
+# 1. 安装zookeeper
 tar -zxvf zookeeper 解压完后
 进入conf文件夹 zoo-sample配置文件，将其改名为zoo.cfg
 在 zookeeper 里面新建一个data 目录  

@@ -9,3 +9,9 @@
     `</foreach>`
   `</insert>`
 如果是单条，则直接使用Insert
+
+***
+# Update 语句
+UPDATE Person SET FirstName = 'Fred' WHERE LastName = 'Wilson'
+使用mybatis 插件的Example 文件时，createCriteria()后面的and 部分是 where 后面的内容，示例sql 可以写成
+.andLastNameEaqualsTo('Wlison')。 SET部分的内容需要赋值到一个set对象中。

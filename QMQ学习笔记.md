@@ -66,11 +66,77 @@ public void payOrder(Order order){
 这样的代码，数据库的操作和消息的发送不在同一个事务里，可能存在数据库更新成功而消息没有及时发给商户，
 所以需要将这两个操作放在一个事务里执行。
 
-`@Transactional
-public void payOrder(Order order){
-   //发送消息通知商户系统支付成功
-   producer.sendMessage(buildMessage(order));
-   //更新数据库状态表示支付成功
-   updatePayState(order);
-}`
+`@Transactional`
+`public void payOrder(Order order){`
+   `//发送消息通知商户系统支付成功`
+   `producer.sendMessage(buildMessage(order));`
+   `//更新数据库状态表示支付成功`
+   `updatePayState(order);`
+`}`
+
+## 如何开启事务持久型消息？
+使用TransactionManager(QMQ 1.x & 2.x 版本)
+Qmq通过重写Spring的DataSourceTransactionManageer来确保消息的持久化和业务操作在同一个事务中，
+，如果目前的应用重新实现了Spring的TransactionManager则需要继承一下qunar.tc.qmq.producer.tx.TransactionManager。
+
+如果业务应用的数据源mysql是单instance，则在spring配置文件中配置
+`<bean id="transactionManager" class="qunar.tc.qmq.producer.tx.TransactionManager">`
+    `<constructor-arg name="dataSource" ref="prodDataSource" />`
+`</bean>`
+`<!-- 必须指定成qmq提供的事务管理器 -->`
+`<tx:annotation-driven transaction-manager="transactionManager" />`
+
+如果业务应用的数据源mysql是多instance，则在spring配置文件中配置
+`<bean id="transactionManager" class="qunar.tc.qmq.producer.tx.TransactionManager">`
+    `<constructor-arg name="dataSource" ref="prodDataSource" />`
+        `<constructor-arg name="instanceDatasouce" ref="instanceSingletonDataSource"/>`
+`</bean>`
+`<!-- 必须指定成qmq提供的事务管理器 -->`
+`<tx:annotation-driven transaction-manager="transactionManager" />`
+
+其中dataSource为本身业务的datasource，instanceDatasouce是一个datasource的集合，里面有一个List需要注入多个mysql instance的datasource，trackerRegistry为 qmq_task dubbo服务的注册中心地址
+
+配置生产者：
+`<bean id="messageProducer" class="qunar.tc.qmq.producer.MessageProducerProvider" >`
+        `<property name="transactionManager" ref="transactionManager" />`
+`</bean>`
+## 在QMQ 3.x & 4.x 版本中，QMQ不再使用TransactionManager来管理事务，而是提供了新的TransactionProvider机制。
+## 请看下面的示例代码：
+`<!-- 以下为多数据源情况下配置transaction provider的方法，和前面提到的TransactionManager配置方法类似 -->`
+`<bean class="qunar.tc.qmq.producer.tx.SpringTransactionProvider">`
+    `<constructor-arg name="bizDataSource" ref="数据源bean" />`
+    `<constructor-arg name="shardDataSource" ref="instanceSingletonDataSource"/>`
+`</bean>`
+ 
+ 
+`<!-- 以下为单数据源情况下配置transaction provider的方法，和前面提到的TransactionManager配置方法类似 -->`
+`<bean class="qunar.tc.qmq.producer.tx.SpringTransactionProvider">`
+    `<constructor-arg name="bizDataSource" ref="数据源bean" />`
+`</bean>`
+ 
+`<!-- 不要配置 zk -->`
+`<bean id="messageProducer" class="qunar.tc.qmq.producer.MessageProducerProvider">`
+    `<property name="transactionProvider">`
+       `<bean class="qunar.tc.qmq.producer.tx.SpringTransactionProvider">`
+         `<constructor-arg name="bizDataSource" ref="数据源bean" />`
+       `</bean>`
+    `</property>`
+`</bean>`
+ 
+ 
+`<!--如果要发送事务消息-->`
+`<bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">`
+    `<property name="dataSource" ref="数据源bean(与上面的要相同)"/>`
+`</bean>`
+`<tx:annotation-driven/>`
+这样在事务生效的时候会使用事务消息，在不启用事务的时候会自动降级到非事务持久消息。
+
+## 非事务非持久消息
+在有的业务场景种，我们对可靠性要求很低，比如在网络出现异常时，消息出现丢失也对业务没有任何影响。比如在数据库更新之后，发送一个消息记录一条日志，这个日志记录只需尽可能确保记录成功就可以了，即使记录失败对业务也无任何影响，那么这个时候你可以选择使用非事务非持久消息，这种消息的性能也是最高的。
+
+非事务非持久消息即不保证事务，也不将消息持久化。发送的消息只是放在内存队列中，然后发送
+
+## 延迟和定时消息投递
+延迟和定时消息投递是qmq 1.3.1及以上版本的新增功能。即可以让qmq将消息延迟指定的时间送达。比如，用户下单之后，如果一个小时内没有支付，系统会取消订单，在以前我们可能使用一个定时任务定时来扫库，现在我们可以在下单之后发送一条一个小时后送达的延迟消息，当收到消息后判断该订单是否支付，如果没有支付取消订单。
+
 

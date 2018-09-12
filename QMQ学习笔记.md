@@ -1,0 +1,6 @@
+# QMQ简介
+QMQ是一个可靠的消息队列，qmq 中最重要的3个组成部分是producer,broker和consumer这三个部分都可以分布。
+producer指的是消息的生产者，subject是消息队列中的消息主题，可以理解为一个消息的分类，或者消息的目录。
+consumer在消费消息的时候就是按照subject来进行订阅与消费。
+consumer.addListener时需要传入prefix，如果一个consumer 同时对多个生产者生产的消息感兴趣时，它只需要
+订阅这两个消息的共同前缀即可。

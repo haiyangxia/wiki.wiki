@@ -1,5 +1,5 @@
 ## MISC
-* [Install Kingfisher](https://github.com/onevcat/Kingfisher/wiki/Installation-Guide
+* [Install Kingfisher](https://github.com/onevcat/Kingfisher/wiki/Installation-Guide)
 
 ## NLP
 * [中文分词学习整理](https://github.com/onevcat/Kingfisher/wiki/Kingfisher-3.0-Migration-Guide)

@@ -1,7 +1,7 @@
 # 对ThreadLocal 的理解
     ThreadLocal,很多地方叫做线程本地变量，也有些地方叫做线程本地存储，其实意思差不多。可能很多朋友都知道ThreadLocal为变量在每个线程中都创建了一个副本，那么每个线程可以访问自己内部的副本变量。
 
-`class ConnectionManager {  
+class ConnectionManager {  
     private static Connection connect = null;  
     public static Connection openConnection() {
         if(connect == null){
@@ -13,7 +13,7 @@
         if(connect!=null)
             connect.close();
     }
-}`
+}
 假设有这样一个数据库链接管理类，这段代码在单线程中使用是没有任何问题的，但是如果在多线程中使用呢？很显然，在多线程中使用会存在线程安全问题：第一，这里面的2个方法都没有进行同步，很可能在openConnection方法中会多次创建connect；第二，由于connect是共享变量，那么必然在调用connect的地方需要使用到同步来保障线程安全，因为很可能一个线程在使用connect进行数据库操作，而另外一个线程调用closeConnection关闭链接。
 所以出于线程安全的考虑，必须将这段代码的两个方法进行同步处理，并且在调用connect的地方需要进行同步处理。
 

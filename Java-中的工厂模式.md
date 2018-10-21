@@ -48,51 +48,51 @@ public class NormFactory {
 ![](https://images2018.cnblogs.com/blog/1045223/201807/1045223-20180706223415698-1757094594.png)
 在这种模式下，不同品牌的产品由不同的工厂来生产，有一个统一的工厂接口，生产该产品的工厂都要实现该接口。
 生产什么产品，不再由参数决定，而是在创建工厂时让工厂来决定。
-`
-class Mouse{
-    public void sayHi(){};
-}
 
-class DellMouse extends Mouse{
-    @Override
-    public void sayHi() {
-        System.out.println("产品：戴尔鼠标");
-    }
-}
-class HpMouse extends Mouse{
-    @Override
-    public void sayHi() {
-        System.out.println("产品：惠普鼠标");
-    }
-}
-//生产工厂接口
-interface MouseFactory{
-    public Mouse createMouse();
-}
-//不同的鼠标交由不同的工厂生产
-class HpMouseFactory implements MouseFactory{
-    @Override
-    public Mouse createMouse() {
-        return new HpMouse();
-    }
-}
-class DellMouseFactory implements MouseFactory{
-    @Override
-    public Mouse createMouse() {
-        return new DellMouse();
-    }
-}
-public class NormFactory {
-    public static void main(String[] args) {
-        MouseFactory hpFact = new HpMouseFactory();
-        MouseFactory dellFact = new DellMouseFactory();
-        Mouse hpm = hpFact.createMouse();
-        Mouse dellm = dellFact.createMouse();
-        hpm.sayHi();
-        dellm.sayHi();
-    }
-}
-`
+`class Mouse{`
+    `public void sayHi(){};`
+`}`
+
+`class DellMouse extends Mouse{`
+    `@Override`
+    `public void sayHi() {`
+        `System.out.println("产品：戴尔鼠标");`
+    `}`
+`}`
+`class HpMouse extends Mouse{`
+    `@Override`
+    `public void sayHi() {`
+        `System.out.println("产品：惠普鼠标");`
+    `}`
+`}`
+`//生产工厂接口`
+`interface MouseFactory{`
+    `public Mouse createMouse();`
+`}`
+`//不同的鼠标交由不同的工厂生产`
+`class HpMouseFactory implements MouseFactory{`
+    `@Override`
+    `public Mouse createMouse() {`
+        `return new HpMouse();`
+    `}`
+`}`
+`class DellMouseFactory implements MouseFactory{`
+    `@Override`
+    `public Mouse createMouse() {`
+        `return new DellMouse();`
+    `}`
+`}`
+`public class NormFactory {`
+    `public static void main(String[] args) {`
+        `MouseFactory hpFact = new HpMouseFactory();`
+        `MouseFactory dellFact = new DellMouseFactory();`
+        `Mouse hpm = hpFact.createMouse();`
+        `Mouse dellm = dellFact.createMouse();`
+        `hpm.sayHi();`
+        `dellm.sayHi();`
+    `}`
+`}`
+
 这种模式下代码可扩展性大大提高，当需要添加一种商品时，只需要添加生产该商品的工厂，并让其实现生产工厂接口即可。但在该模式下，商品的生产变得更为复杂，我们要得到一件商品，必须先得到一座生产该商品的工厂，再调用该工厂的生产方法才能得到该商品。
 
 
